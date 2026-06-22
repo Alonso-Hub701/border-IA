@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorderAI Chile - Sistema Inteligente de Control Fronterizo</title>
+    <style>
+        :root {
+            --bg-dark: #070f26;
+            --panel-bg: #0d1b3e;
+            --ocean-blue: #1e40af;
+            --electric-blue: #3b82f6;
+            --silver: #94a3b8;
+            --white: #ffffff;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* MENU SUPERIOR */
+        header {
+            background: linear-gradient(135deg, #09143c 0%, var(--panel-bg) 100%);
+            border-bottom: 2px solid var(--ocean-blue);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            background: linear-gradient(to right, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--silver);
+            text-transform: uppercase;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav ul li a {
+            color: var(--silver);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--white);
+            background-color: var(--ocean-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .container {
+            flex: 1;
+            padding: 30px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* INTERFAZ HOME / PORTADA */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 40px;
+            background: radial-gradient(circle, rgba(30,64,175,0.2) 0%, rgba(7,15,38,0) 70%);
+            padding: 40px 20px;
+            border-radius: 20px;
+        }
+
+        .hero-section h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .hero-section p {
+            color: var(--silver);
+            font-size: 16px;
+        }
+
+        .access-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .access-card {
+            background-color: var(--panel-bg);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .access-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--electric-blue);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
+        }
+
+        .access-card .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .access-card h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .access-card p {
+            color: var(--silver);
+            font-size: 14px;
+        }
+
+        /* FORMULARIOS Y PANELES */
+        .form-panel {
+            background-color: var(--panel-bg);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 650px;
+            margin: 0 auto;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .panel-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(7, 15, 38, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--ocean-blue) 0%, var(--electric-blue) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 15px;
+        }
+
+        .btn-action:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: var(--silver);
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+            color: white;
+        }
+
+        /* PREGUNTAS INTELIGENTES E INFORMACIÓN VEHICULAR */
+        .sub-section-box {
+            background: rgba(7, 15, 38, 0.4);
+            border: 1px dashed rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .sub-section-box h4 {
+            margin-bottom: 15px;
+            color: var(--electric-blue);
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        /* PANTALLA IA PENDING / ANALIZANDO */
+        .ia-container {
+            text-align: center;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .radar-box {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px auto;
+            border: 4px solid rgba(59, 130, 246, 0.2);
+            border-top-color: var(--electric-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ia-metric {
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            text-align: left;
+            border-left: 4px solid var(--electric-blue);
+        }
+
+        .ia-metric-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--electric-blue), var(--accent-green));
+            transition: width 0.1s linear;
+        }
+
+        /* DOCUMENTACIÓN Y AYUDA */
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .doc-card {
+            background-color: var(--panel-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border-top: 4px solid var(--electric-blue);
+        }
+
+        .doc-card h3 { margin-bottom: 15px; font-size: 18px; }
+
+        .doc-card ul { padding-left: 20px; color: var(--silver); }
+
+        .doc-card ul li { margin-bottom: 8px; font-size: 14px; }
+
+        .faq-item {
+            background-color: var(--panel-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .faq-question { font-weight: 600; display: flex; justify-content: space-between; }
+
+        .faq-answer { display: none; color: var(--silver); margin-top: 10px; font-size: 14px; line-height: 1.5; }
+
+        /* DASHBOARD ADMINISTRATIVO */
+        .admin-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background-color: var(--panel-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .summary-card .num { font-size: 28px; font-weight: 800; color: var(--electric-blue); }
+
+        .summary-card .lbl { font-size: 12px; color: var(--silver); text-transform: uppercase; margin-top: 4px;}
+
+        .data-table-container {
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th, td { padding: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        th { background-color: rgba(0,0,0,0.2); color: var(--silver); font-weight: 600; text-transform: uppercase; font-size: 11px;}
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge.green { background: rgba(16,185,129,0.2); color: var(--accent-green); }
+        .badge.red { background: rgba(239,68,68,0.2); color: var(--accent-red); }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: auto;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            nav ul { display: none; } /* En entorno real se usaría menú hamburguesa */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area" onclick="navigate('home')">
+            <span class="logo-icon">🤖</span>
+            <div class="logo-text">
+                <h1>BorderAI Chile</h1>
+                <p>Gobierno de Chile · Control Tecnológico</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a id="nav-home" class="active" onclick="navigate('home')">Inicio</a></li>
+                <li><a id="nav-val" onclick="navigate('validation-selection')">Validación Migratoria</a></li>
+                <li><a id="nav-status" onclick="navigate('status-check')">Consulta de Estado</a></li>
+                <li><a id="nav-docs" onclick="navigate('documents')">Documentación Requerida</a></li>
+                <li><a id="nav-help" onclick="navigate('help-center')">Centro de Ayuda</a></li>
+                <li><a id="nav-admin" onclick="navigate('admin-panel')" style="color: #f59e0b;">Panel Admin (Demo)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <div id="view-home" class="view active">
+            <div class="hero-section">
+                <h2>Sistema Inteligente de Control Fronterizo</h2>
+                <p>Bienvenido al portal de homologación y validación biométrica con Inteligencia Artificial automatizada para pasos fronterizos de la República de Chile.</p>
+            </div>
+            
+            <div class="access-grid">
+                <div class="access-card" onclick="navigate('form-chilean')">
+                    <div class="icon">🇨🇱</div>
+                    <h3>Ciudadano Chileno</h3>
+                    <p>Iniciar control de reingreso al territorio nacional mediante RUN/RUT electrónico verificado.</p>
+                </div>
+                <div class="access-card" onclick="navigate('form-foreigner')">
+                    <div class="icon">🌍</div>
+                    <h3>Extranjero</h3>
+                    <p>Declaración de ingreso, visado digital y validación biométrica de pasaporte internacional.</p>
+                </div>
+                <div class="access-card" onclick="navigate('form-minor')">
+                    <div class="icon">👶</div>
+                    <h3>Información para Menores</h3>
+                    <p>Validar declaraciones juradas, tutorías legales y autorizaciones notariales de viaje.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-validation-selection" class="view">
+            <div class="hero-section">
+                <h2>Módulo de Control Biométrico</h2>
+                <p>Por favor, seleccione el perfil de validación migratoria correspondiente para iniciar los análisis de riesgo por IA.</p>
+            </div>
+            <div class="access-grid">
+                <div class="access-card" onclick="navigate('form-chilean')"><h3>Perfil Chileno (RUT)</h3></div>
+                <div class="access-card" onclick="navigate('form-foreigner')"><h3>Perfil Extranjero (Pasaporte)</h3></div>
+                <div class="access-card" onclick="navigate('form-minor')"><h3>Módulo Menor de Edad</h3></div>
+            </div>
+        </div>
+
+        <div id="view-form-chilean" class="view">
+            <div class="form-panel">
+                <div class="panel-header">
+                    <h3>Registro de Identidad - Nacional</h3>
+                    <span>RUT</span>
+                </div>
+                <form onsubmit="submitForm(event, 'Chileno')">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>RUT *</label>
+                            <input type="text" id="chi-rut" placeholder="12.345.678-9" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo *</label>
+                            <input type="text" id="chi-nombre" placeholder="Juan Carlos Pérez" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Nacimiento *</label>
+                            <input type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Región de Residencia *</label>
+                            <select id="chi-region" onchange="updateComunas('chi-region', 'chi-comuna')" required>
+                                <option value="">Seleccione Región</option>
+                                <option value="Metropolitana">Región Metropolitana</option>
+                                <option value="Valparaíso">Región de Valparaíso</option>
+                                <option value="Biobío">Región del Biobío</option>
+                                <option value="Araucanía">Región de la Araucanía</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comuna *</label>
+                            <select id="chi-comuna" required><option value="">Seleccione Comuna</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Dirección Doméstica *</label>
+                            <input type="text" placeholder="Av. Libertador Bernardo O'Higgins 123" required>
+                        </div>
+                    </div>
+
+                    <div class="sub-section-box">
+                        <h4>Cuestionario Inteligente Integrado</h4>
+                        <div class="form-group">
+                            <label>¿Transporta mercancías para declarar?</label>
+                            <select><option value="no">No, nada que declarar</option><option value="si">Sí, equipaje regulado / Aduanas</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>¿Ingresa al país en un vehículo particular?</label>
+                            <select id="chi-vehiculo" onchange="toggleVehiculo('chi-vehiculo', 'chi-vehiculo-panel')">
+                                <option value="no">No</option>
+                                <option value="si">Sí</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="chi-vehiculo-panel" class="sub-section-box" style="display: none;">
+                        <h4>Control Aduanero de Vehículos</h4>
+                        <div class="form-grid">
+                            <div class="form-group"><label>Patente del Vehículo</label><input type="text" placeholder="ABCD-12"></div>
+                            <div class="form-group"><label>Marca</label><input type="text" placeholder="Toyota"></div>
+                            <div class="form-group"><label>Modelo</label><input type="text" placeholder="Rav4"></div>
+                            <div class="form-group"><label>Año</label><input type="number" placeholder="2022"></div>
+                            <div class="form-group"><label>Color</label><input type="text" placeholder="Gris Plata"></div>
+                            <div class="form-group"><label>País de Matrícula</label><input type="text" value="Chile"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-action">Validar Identidad</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-form-foreigner" class="view">
+            <div class="form-panel">
+                <div class="panel-header">
+                    <h3>Registro Control de Frontera - Internacional</h3>
+                    <span>Pasaporte</span>
+                </div>
+                <form onsubmit="submitForm(event, 'Extranjero')">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Número de Pasaporte *</label>
+                            <input type="text" id="ext-pasaporte" placeholder="AO1234567" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo *</label>
+                            <input type="text" id="ext-nombre" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>País de Origen *</label>
+                            <input type="text" placeholder="Estados Unidos / España" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Nacimiento *</label>
+                            <input type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Ciudad de Residencia Natal *</label>
+                            <input type="text" placeholder="Madrid" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Dirección de Alojamiento en Chile *</label>
+                            <input type="text" placeholder="Hotel Hyatt, Santiago" required>
+                        </div>
+                    </div>
+
+                    <div class="sub-section-box">
+                        <h4>Entrevista Inteligente Migratoria</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Motivo de su viaje *</label>
+                                <select><option>Turismo</option><option>Trabajo</option><option>Estudios</option><option>Visita Familiar</option><option>Otro</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Días de permanencia en el país *</label>
+                                <input type="number" min="1" placeholder="90" required>
+                            </div>
+                            <div class="form-group">
+                                <label>¿Posee alojamiento confirmado? *</label>
+                                <select><option>Sí, Reserva / Hotel</option><option>Sí, Casa de Familiar</option><option>No tiene confirmado</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>¿Tiene fondos suficientes ($USD)? *</label>
+                                <select><option>Sí, Tarjeta de Crédito / Efectivo</option><option>No cuenta con fondos mínimos</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>¿Ha visitado Chile anteriormente? *</label>
+                                <select><option>No, primera vez</option><option>Sí, anteriormente</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>¿Transporta mercancías para declarar? *</label>
+                                <select><option>No</option><option>Sí, productos agrícolas/comerciales</option></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>¿Ingresa al país en un vehículo particular?</label>
+                            <select id="ext-vehiculo" onchange="toggleVehiculo('ext-vehiculo', 'ext-vehiculo-panel')">
+                                <option value="no">No</option>
+                                <option value="si">Sí</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="ext-vehiculo-panel" class="sub-section-box" style="display: none;">
+                        <h4>Control de Aduana Vehicular Internacional</h4>
+                        <div class="form-grid">
+                            <div class="form-group"><label>Patente Internacional</label><input type="text" placeholder="AA-123-BB"></div>
+                            <div class="form-group"><label>Marca</label><input type="text" placeholder="Ford"></div>
+                            <div class="form-group"><label>Modelo</label><input type="text" placeholder="Ranger"></div>
+                            <div class="form-group"><label>Año</label><input type="number" placeholder="2020"></div>
+                            <div class="form-group"><label>Color</label><input type="text" placeholder="Negro"></div>
+                            <div class="form-group"><label>País de Matrícula</label><input type="text" placeholder="Argentina / Perú"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-action">Analizar Documento</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-form-minor" class="view">
+            <div class="form-panel">
+                <div class="panel-header">
+                    <h3>Validación de Menor de Edad</h3>
+                    <span>Módulo Especializado</span>
+                </div>
+                <form onsubmit="submitForm(event, 'Menor')">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre Completo del Menor *</label>
+                            <input type="text" placeholder="Matías Pérez" required>
+                        </div>
+                        <div class="form-group">
+                            <label>RUT o Pasaporte del Menor *</label>
+                            <input type="text" placeholder="25.876.543-K" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo del Tutor Legal *</label>
+                            <input type="text" placeholder="Juan Carlos Pérez" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Documento de Autorización (Nº Notaría) *</label>
+                            <input type="text" placeholder="Notaría Santiago Reg. 4522" required>
+                        </div>
+                        <div class="form-group">
+                            <label>País de Destino / Origen *</label>
+                            <input type="text" placeholder="Chile" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Región de Residencia *</label>
+                            <select id="min-region" onchange="updateComunas('min-region', 'min-comuna')" required>
+                                <option value="">Seleccione Región</option>
+                                <option value="Metropolitana">Región Metropolitana</option>
+                                <option value="Valparaíso">Región de Valparaíso</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Comuna de Residencia *</label>
+                            <select id="min-comuna" required><option value="">Seleccione Comuna</option></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">Validar Autorización</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-ia-processing" class="view">
+            <div class="ia-container">
+                <div class="radar-box"></div>
+                <h2 style="font-weight: 800; margin-bottom: 5px;">BorderAI SecureScan V4</h2>
+                <p style="color: var(--silver); margin-bottom: 30px;">Procesando telemetría de datos en tiempo real...</p>
+                
+                <div class="ia-metric">
+                    <div class="ia-metric-header"><span>Reconocimiento Facial Inteligente</span><span id="p1">0%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" id="b1"></div></div>
+                </div>
+                <div class="ia-metric">
+                    <div class="ia-metric-header"><span>Verificación Biométrica Dactilar</span><span id="p2">0%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" id="b2"></div></div>
+                </div>
+                <div class="ia-metric">
+                    <div class="ia-metric-header"><span>Validación Documental (Aduana/PDI)</span><span id="p3">0%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" id="b3"></div></div>
+                </div>
+                <div class="ia-metric">
+                    <div class="ia-metric-header"><span>Cruce y Detección de Inconsistencias</span><span id="p4">0%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" id="b4"></div></div>
+                </div>
+                <div class="ia-metric">
+                    <div class="ia-metric-header"><span>Análisis Algorítmico de Riesgo Global</span><span id="p5">0%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" id="b5"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-ia-result" class="view">
+            <div class="form-panel" style="text-align: center; max-width: 550px;">
+                <div style="font-size: 60px; color: var(--accent-green); margin-bottom: 15px;">✓</div>
+                <h2 style="font-weight: 800; margin-bottom: 10px;">Validación Completada</h2>
+                <p style="color: var(--silver); font-size: 14px; margin-bottom: 25px;">La Inteligencia Artificial de Fronteras ha certificado la documentación de manera exitosa.</p>
+                
+                <div class="sub-section-box" style="text-align: left; margin-bottom: 20px;">
+                    <p style="margin-bottom: 8px;"><strong>Viajero:</strong> <span id="res-nombre"></span></p>
+                    <p style="margin-bottom: 8px;"><strong>Documento / ID:</strong> <span id="res-id"></span></p>
+                    <p style="margin-bottom: 8px;"><strong>Categoría:</strong> <span id="res-tipo"></span></p>
+                    <p style="margin-bottom: 8px;"><strong>Estado Migratorio:</strong> <span class="badge green">AUTORIZADO PARA INGRESAR</span></p>
+                </div>
+                <button class="btn-action" onclick="navigate('home')">Finalizar Trámite</button>
+            </div>
+        </div>
+
+        <div id="view-status-check" class="view">
+            <div class="form-panel" style="max-width: 500px;">
+                <div class="panel-header"><h3>Consulta de Trámite Fronterizo</h3></div>
+                <form onsubmit="checkStatus(event)">
+                    <div class="form-group">
+                        <label>Ingrese RUN, Pasaporte o Nº de Solicitud</label>
+                        <input type="text" id="status-query" placeholder="Ej: 19.876.543-2 o Pasaporte" required>
+                    </div>
+                    <button type="submit" class="btn-action">Consultar Estado en Servidores</button>
+                </form>
+
+                <div id="status-result" class="sub-section-box" style="display: none; margin-top: 25px;">
+                    <h4 style="margin-bottom: 12px;">Resultado de la Búsqueda</h4>
+                    <p style="margin-bottom: 6px;"><strong>Estado de revisión:</strong> Concluido por IA</p>
+                    <p style="margin-bottom: 6px;"><strong>Fecha de Ingreso:</strong> 22-06-2026</p>
+                    <p style="margin-bottom: 6px;"><strong>Condición Migratoria:</strong> <span class="badge green">Aprobado sin Observaciones</span></p>
+                    <p style="font-size: 13px; color: var(--silver); margin-top: 10px;"><strong>Observaciones:</strong> El pasajero cumple con los estándares exigidos para el ingreso libre a la región.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-documents" class="view">
+            <div class="hero-section" style="padding: 20px;">
+                <h2>Documentación Obligatoria Exigida</h2>
+                <p>Revise las normativas legales para evitar rechazos automatizados por nuestros puestos de control.</p>
+            </div>
+            <div class="doc-grid">
+                <div class="doc-card">
+                    <h3>Chilenos</h3>
+                    <ul>
+                        <li>Cédula de identidad vigente y en perfecto estado físico.</li>
+                        <li>Pasaporte chileno (obligatorio para destinos fuera de convenios Mercosur).</li>
+                        <li>Declaración de Aduanas (SAG) completada digitalmente.</li>
+                    </ul>
+                </div>
+                <div class="doc-card">
+                    <h3>Extranjeros</h3>
+                    <ul>
+                        <li>Pasaporte internacional vigente con al menos 6 meses de validez.</li>
+                        <li>Visa consular o de turismo aprobada (según país de origen).</li>
+                        <li>Acreditación de solvencia económica mínima ($46 USD diarios).</li>
+                    </ul>
+                </div>
+                <div class="doc-card">
+                    <h3>Menores de Edad</h3>
+                    <ul>
+                        <li>Autorización notarial o del Tribunal de Familia (si viaja solo o con un tutor).</li>
+                        <li>Certificado de Nacimiento que registre el nombre de los padres.</li>
+                        <li>Cédula de Identidad o Pasaporte según corresponda.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-help-center" class="view">
+            <div class="form-panel" style="max-width: 800px;">
+                <h3 style="margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">Centro de Soporte Técnico</h3>
+                
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">¿Qué documentos necesito para ingresar a Chile? <span>+</span></div>
+                    <div class="faq-answer">Los ciudadanos chilenos requieren su cédula o pasaporte vigente. Los ciudadanos extranjeros necesitan su pasaporte y, según el país, una visa aprobada previamente por el consulado.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">¿Qué ocurre si mi validación automatizada por IA falla? <span>+</span></div>
+                    <div class="faq-answer">Si el sistema detecta inconsistencias documentales, huellas no legibles o alertas, el sistema bloqueará las compuertas y emitirá una orden de inspección para una revisión presencial humana por oficiales de la PDI.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">¿Cómo puedo solicitar una revisión manual? <span>+</span></div>
+                    <div class="faq-answer">En caso de fallos del terminal, diríjase a la ventanilla de contingencia del complejo aduanero donde un oficial realizará el control migratorio de forma manual tradicional.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">¿Cuánto tiempo tarda el procesamiento inteligente? <span>+</span></div>
+                    <div class="faq-answer">El escaneo de datos y el cruce algorítmico internacional se efectúan en un promedio estimado de entre 10 a 20 segundos por pasajero.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin-panel" class="view">
+            <h2 style="margin-bottom: 10px; font-weight: 800;">Consola Administrativa de Control Fronterizo</h2>
+            <p style="color: var(--silver); margin-bottom: 25px;">Panel exclusivo para uso de oficiales gubernamentales y personal de Aduanas de Chile.</p>
+            
+            <div class="admin-summary">
+                <div class="summary-card"><div class="num">1,420</div><div class="lbl">Viajeros Hoy</div></div>
+                <div class="summary-card"><div class="num" style="color: var(--accent-green);">1,398</div><div class="lbl">Aprobados IA</div></div>
+                <div class="summary-card"><div class="num" style="color: var(--accent-red);">22</div><div class="lbl">Alertas Activas</div></div>
+                <div class="summary-card"><div class="num" style="color: #f59e0b;">99.4%</div><div class="lbl">Efectividad IA</div></div>
+            </div>
+
+            <div class="data-table-container">
+                <table id="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID / Documento</th>
+                            <th>Nombre Completo</th>
+                            <th>Región / Origen</th>
+                            <th>Tipo Pasajero</th>
+                            <th>Análisis Riesgo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 Servicio Nacional de Aduanas · Policía de Investigaciones de Chile (PDI) · BorderAI Framework
+    </footer>
+
+    <script>
+        // Datos de simulación requeridos
+        const comunasPorRegion = {
+            "Metropolitana": ["Santiago", "San Bernardo", "Puente Alto", "Maipú"],
+            "Valparaíso": ["Valparaíso", "Viña del Mar", "Quilpué", "San Antonio"],
+            "Biobío": ["Concepción", "Talcahuano", "Chillán", "Los Ángeles"],
+            "Araucanía": ["Temuco", "Villarrica", "Angol", "Pucón"]
+        };
+
+        const nombresFicticios = ["Carlos Muñoz", "Ana María Silva", "Andrés Tapia", "Clara Hoffmann", "Roberto González", "Sofía Valenzuela"];
+        const regionesFicticias = ["Metropolitana", "Valparaíso", "Biobío", "Araucanía"];
+
+        // Manejo de Navegación entre Vistas
+        function navigate(viewId) {
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('nav ul li a').forEach(a => a.classList.remove('active'));
+            
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) targetView.classList.add('active');
+
+            const navLink = document.getElementById('nav-' + viewId);
+            if (navLink) navLink.classList.add('active');
+
+            if(viewId === 'admin-panel') {
+                loadAdminData();
+            }
+        }
+
+        // Desplegar/Ocultar Comunas según Región seleccionada
+        function updateComunas(regionSelectId, comunaSelectId) {
+            const region = document.getElementById(regionSelectId).value;
+            const comunaSelect = document.getElementById(comunaSelectId);
+            comunaSelect.innerHTML = '<option value="">Seleccione Comuna</option>';
+
+            if (region && comunasPorRegion[region]) {
+                comunasPorRegion[region].forEach(comuna => {
+                    const opt = document.createElement('option');
+                    opt.value = comuna;
+                    opt.innerText = comuna;
+                    comunaSelect.appendChild(opt);
+                });
+            }
+        }
+
+        // Mostrar u ocultar sección vehicular
+        function toggleVehiculo(selectId, panelId) {
+            const value = document.getElementById(selectId).value;
+            document.getElementById(panelId).style.display = (value === 'si') ? 'block' : 'none';
+        }
+
+        // Alternar preguntas frecuentes (FAQ)
+        function toggleFaq(element) {
+            const answer = element.querySelector('.faq-answer');
+            const indicator = element.querySelector('.faq-question span');
+            if (answer.style.display === 'block') {
+                answer.style.display = 'none';
+                indicator.innerText = '+';
+            } else {
+                answer.style.display = 'block';
+                indicator.innerText = '-';
+            }
+        }
+
+        // Envío de Formularios y simulación de la Verificación por IA
+        function submitForm(event, tipoUsuario) {
+            event.preventDefault();
+            
+            // Recopilar información para la pantalla final
+            let nombre = "Pasajero No Registrado";
+            let identificador = "N/A";
+
+            if (tipoUsuario === 'Chileno') {
+                nombre = document.getElementById('chi-nombre').value;
+                identificador = document.getElementById('chi-rut').value;
+            } else if (tipoUsuario === 'Extranjero') {
+                nombre = document.getElementById('ext-nombre').value;
+                identificador = document.getElementById('ext-pasaporte').value;
+            } else {
+                nombre = "Menor de Edad Protegido";
+                identificador = "Autorización Notarial Activa";
+            }
+
+            document.getElementById('res-nombre').innerText = nombre;
+            document.getElementById('res-id').innerText = identificador;
+            document.getElementById('res-tipo').innerText = tipoUsuario;
+
+            // Cambiar a la vista de Procesando IA
+            navigate('ia-processing');
+
+            // Simulación animada secuencial de las barras de progreso
+            let barras = ['b1', 'b2', 'b3', 'b4', 'b5'];
+            let textos = ['p1', 'p2', 'p3', 'p4', 'p5'];
+            let currentStep = 0;
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                progress += 4;
+                if (progress > 100) progress = 100;
+
+                document.getElementById(barras[currentStep]).style.width = progress + '%';
+                document.getElementById(textos[currentStep]).innerText = progress + '%';
+
+                if (progress >= 100) {
+                    currentStep++;
+                    progress = 0;
+                }
+
+                if (currentStep >= barras.length) {
+                    clearInterval(interval);
+                    // Ir a los resultados de la Inteligencia Artificial
+                    navigate('ia-result');
+                }
+            }, 30);
+        }
+
+        // Consultar estado manual
+        function checkStatus(event) {
+            event.preventDefault();
+            document.getElementById('status-result').style.display = 'block';
+        }
+
+        // Carga de Datos Ficticios Aleatorios en el Panel de Administración
+        function loadAdminData() {
+            const tbody = document.querySelector('#admin-table tbody');
+            tbody.innerHTML = '';
+
+            for (let i = 0; i < 8; i++) {
+                const nombre = nombresFicticios[Math.floor(Math.random() * nombresFicticios.length)] + " " + (i+1);
+                const region = regionesFicticias[Math.floor(Math.random() * regionesFicticias.length)];
+                const comunas = comunasPorRegion[region];
+                const localidad = comunas[Math.floor(Math.random() * comunas.length)];
+                
+                const esChileno = Math.random() > 0.4;
+                const tipo = esChileno ? "Chileno" : "Extranjero";
+                const doc = esChileno ? "1" + Math.floor(1000000 + Math.random() * 9000000) + "-K" : "PAS-" + Math.floor(100000 + Math.random() * 900000);
+                
+                const esAlerta = i === 3 || i === 6; // Simular 2 alertas artificiales
+                const riesgo = esAlerta ? "Crítico (Falsificación)" : "Bajo (0.02%)";
+                const badgeEstado = esAlerta ? '<span class="badge red">RETENIDO PDI</span>' : '<span class="badge green">APROBADO</span>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${doc}</strong></td>
+                    <td>${nombre}</td>
+                    <td>${localidad}, Chile</td>
+                    <td>${tipo}</td>
+                    <td style="color: ${esAlerta ? 'var(--accent-red)' : 'var(--accent-green)'}; font-weight: bold;">${riesgo}</td>
+                    <td>${badgeEstado}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+    </script>
+</body>
+</html>
